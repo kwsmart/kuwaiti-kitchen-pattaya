@@ -14,31 +14,36 @@ window.RESTAURANT = {
   name: "المطبخ الكويتي",
   nameEn: "Kuwaiti Kitchen",
   city: "بتايا · تايلند",
+  cityEn: "Pattaya · Thailand",
   since: "2014",
   tagline: "كافة المأكولات العربية والخليجية",
+  taglineEn: "Arabic & Gulf cuisine, cooked the home way",
 
   // رقم واتساب استقبال الطلبات بالصيغة الدولية بدون + (من غلاف المنيو)
   whatsapp: "66807387229",
 
   phones: [
-    { label: "اتصال بالمطعم", number: "+66807387229", display: "+66 80 738 7229" },
+    { label: "اتصال بالمطعم", labelEn: "Call the restaurant", number: "+66807387229", display: "+66 80 738 7229" },
   ],
 
   address: "سوي ين سباي (Soi Yensabai)، جنوب بتايا، تشونبوري",
+  addressEn: "Soi Yensabai, South Pattaya, Chonburi",
   mapUrl: "https://www.google.com/maps/search/?api=1&query=Soi+Yensabai+Pattaya",
   instagram: "https://www.instagram.com/tayseer_abu_aeiser/",
 
   open24h: true,
   hoursText: "مفتوح 24 ساعة",
+  hoursTextEn: "Open 24 hours",
 
   currency: "฿",
   deliveryFee: 0, // 0 = تُحدَّد عند تأكيد الطلب
   deliveryNote: "رسوم التوصيل تُحدَّد حسب موقعك عند تأكيد الطلب",
+  deliveryNoteEn: "Delivery fee depends on your location and is confirmed with your order",
 };
 
 window.MENU = [
   {
-    id: "kabsa", name: "الكبسات", art: "rice", banner: "images/k-1.jpg",
+    id: "kabsa", name: "الكبسات", nameEn: "Kabsa", art: "rice", banner: "images/k-1.jpg",
     items: [
       { id: "ka1", name: "كبسة لحم", en: "Mutton Kabsa", price: 450, img: "images/k-1.jpg" },
       { id: "ka2", name: "كبسة دجاج", en: "Chicken Kabsa", price: 300, img: "images/k-2.jpg" },
@@ -52,7 +57,7 @@ window.MENU = [
     ],
   },
   {
-    id: "biryani", name: "البرياني", art: "rice", banner: "images/b-3.jpg",
+    id: "biryani", name: "البرياني", nameEn: "Biryani", art: "rice", banner: "images/b-3.jpg",
     items: [
       { id: "bi1", name: "برياني لحم", en: "Mutton Biryani", price: 500, img: "images/b-1.jpg" },
       { id: "bi2", name: "برياني دجاج", en: "Chicken Biryani", price: 300, img: "images/b-2.jpg" },
@@ -66,7 +71,7 @@ window.MENU = [
     ],
   },
   {
-    id: "special", name: "المندي والمقلوبة", art: "rice", banner: "images/s-5.jpg",
+    id: "special", name: "المندي والمقلوبة", nameEn: "Mandi & Maqluba", art: "rice", banner: "images/s-5.jpg",
     items: [
       { id: "sp1", name: "مندي لحم", en: "Mutton Mandi", price: 500, img: "images/s-4.jpg" },
       { id: "sp2", name: "مندي دجاج", en: "Chicken Mandi", price: 300, img: "images/s-3.jpg" },
@@ -83,7 +88,7 @@ window.MENU = [
     ],
   },
   {
-    id: "mutabbaq", name: "المطبق والموش", art: "rice", banner: "images/t-6.jpg",
+    id: "mutabbaq", name: "المطبق والموش", nameEn: "Mutabbaq & Mawash", art: "rice", banner: "images/t-6.jpg",
     items: [
       { id: "mu1", name: "مطبق زبيدي", en: "Mutabbaq Zubaidi Fish", price: null, img: "images/t-3.jpg" },
       { id: "mu2", name: "مطبق هامور", en: "Mutabbaq Hamour Fish", price: null },
@@ -100,7 +105,7 @@ window.MENU = [
     ],
   },
   {
-    id: "grills", name: "المشويات", art: "grill", banner: "images/g-mixed.jpg",
+    id: "grills", name: "المشويات", nameEn: "Grills", art: "grill", banner: "images/g-mixed.jpg",
     items: [
       { id: "gr1", name: "مشكل مشوي", en: "Mixed Grill", price: 400, img: "images/g-mixed.jpg" },
       { id: "gr2", name: "كباب عراقي", en: "Iraqi Kebab", price: 250, img: "images/g-kebab.jpg" },
@@ -121,7 +126,7 @@ window.MENU = [
     ],
   },
   {
-    id: "oven", name: "الفرن والتشريب", art: "pot", banner: "images/o-chicken.jpg",
+    id: "oven", name: "الفرن والتشريب", nameEn: "Oven & Tashreeb", art: "pot", banner: "images/o-chicken.jpg",
     items: [
       { id: "ov1", name: "لحم بالفرن مع البطاط", en: "Oven Mutton with Potato", price: 400, img: "images/o-meat.jpg" },
       { id: "ov2", name: "دجاج بالفرن مع البطاط", en: "Oven Chicken with Potato", price: 250, img: "images/o-chicken.jpg" },
@@ -131,7 +136,7 @@ window.MENU = [
     ],
   },
   {
-    id: "pasta", name: "المعكرونة والسباكتي", art: "bowl", banner: "images/p-2.jpg",
+    id: "pasta", name: "المعكرونة والسباكتي", nameEn: "Pasta", art: "bowl", banner: "images/p-2.jpg",
     items: [
       { id: "pa1", name: "معكرونة باللحم", en: "Macaroni with Beef", price: 250, img: "images/o-macaroni.jpg" },
       { id: "pa2", name: "معكرونة بالدجاج", en: "Macaroni with Chicken", price: 200 },
@@ -145,7 +150,7 @@ window.MENU = [
     ],
   },
   {
-    id: "marag", name: "المرق والكاري", art: "pot", banner: "images/m-6.jpg",
+    id: "marag", name: "المرق والكاري", nameEn: "Stews & Curry", art: "pot", banner: "images/m-6.jpg",
     items: [
       { id: "ma1", name: "مرق خضار", en: "Vegetable Stew", price: 100, img: "images/m-1.jpg" },
       { id: "ma2", name: "مرق بامية", en: "Okra Stew", price: 60, img: "images/m-2.jpg" },
@@ -163,7 +168,7 @@ window.MENU = [
     ],
   },
   {
-    id: "soups", name: "الشوربات", art: "bowl", banner: "images/u-3.jpg",
+    id: "soups", name: "الشوربات", nameEn: "Soups", art: "bowl", banner: "images/u-3.jpg",
     items: [
       { id: "so1", name: "شوربة عدس", en: "Lentil Soup", price: 100, img: "images/u-1.jpg" },
       { id: "so2", name: "شوربة دجاج", en: "Chicken Soup", price: 100 },
@@ -182,7 +187,7 @@ window.MENU = [
     ],
   },
   {
-    id: "salads", name: "السلطات الشامية", art: "bowl", banner: "images/l-1.jpg",
+    id: "salads", name: "السلطات الشامية", nameEn: "Salads", art: "bowl", banner: "images/l-1.jpg",
     items: [
       { id: "sa1", name: "سلطة عربية خضراء", en: "Arabic Green Salad", price: 120, img: "images/l-1.jpg" },
       { id: "sa2", name: "سلطة بالجبن", en: "Cheese Salad", price: 120 },
@@ -198,7 +203,7 @@ window.MENU = [
     ],
   },
   {
-    id: "hamsat", name: "الحمسات", art: "pot", banner: "images/h-2.jpg",
+    id: "hamsat", name: "الحمسات", nameEn: "Stir-fries", art: "pot", banner: "images/h-2.jpg",
     items: [
       { id: "ha1", name: "حميسة الطماط بالبصل", en: "Tomato & Onion Fry", price: 100, img: "images/h-1.jpg" },
       { id: "ha2", name: "حميسة كبدة", en: "Liver Fry", price: 160, img: "images/h-2.jpg" },
@@ -218,7 +223,7 @@ window.MENU = [
     ],
   },
   {
-    id: "breakfast", name: "الفطور الشامي", art: "egg", banner: "images/f-2.jpg",
+    id: "breakfast", name: "الفطور الشامي", nameEn: "Breakfast", art: "egg", banner: "images/f-2.jpg",
     items: [
       { id: "br1", name: "حمص سادة", en: "Hummus", price: 100, img: "images/f-2.jpg" },
       { id: "br2", name: "حمص بالفول", en: "Hummus & Foul", price: 120 },
