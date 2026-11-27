@@ -5,6 +5,6 @@
   إذا تُركت القيم فارغة يعمل الموقع بالمنيو الثابت (menu.js) والطلب عبر واتساب فقط.
 */
 window.KK_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: "",
+  supabaseUrl: "https://nhpzxliqhddvxzqfebmx.supabase.co",
+  supabaseKey: "sb_publishable_T1KkH6_aeHk_4jUrTJEkuw_DQ1-ldzl",
 };
