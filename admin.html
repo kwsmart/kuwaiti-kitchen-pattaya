@@ -189,6 +189,14 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
   #print table{width:100%;border-collapse:collapse}
   #print td{padding:2px 0;vertical-align:top}
   #print .big{font-size:17px;font-weight:800}
+  #print .huge{font-size:30px;font-weight:800;text-align:center}
+  #print .kline{font-size:17px;font-weight:700;padding:3px 0}
+  #print.qr{width:auto;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+  #print.qr .qc{border:1.5px solid #000;border-radius:5mm;padding:5mm 4mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+  #print.qr .qc svg{width:44mm;height:44mm;display:block;margin:2mm auto}
+  #print.qr .qn{font-size:15px;font-weight:800}
+  #print.qr .qt{font-size:22px;font-weight:800;margin-top:1mm}
+  #print.qr .qs{font-size:12px}
 }
 @media (max-width:560px){
   .top-row .who{display:none}
@@ -260,6 +268,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
       <div class="bar">
         <div class="chips" id="o-chips"></div>
         <button class="btn sm ghost" id="sound">🔔 تفعيل صوت التنبيه</button>
+        <button class="btn sm ghost" id="ap"></button>
       </div>
       <div class="grid" id="o-list"></div>
     </section>
@@ -269,6 +278,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
       <div class="bar">
         <h2 class="ktitle">شاشة المطبخ · Kitchen <span class="num" id="k-count"></span></h2>
         <button class="btn sm ghost" id="k-sound">🔔 تفعيل الصوت · Sound</button>
+        <button class="btn sm ghost" id="k-ap"></button>
         <button class="btn sm ghost" id="k-full">ملء الشاشة · Fullscreen</button>
       </div>
       <div class="kgrid" id="k-list"></div>
@@ -328,6 +338,15 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
           <a class="btn ghost" href="./" target="_blank" rel="noopener">فتح موقع العملاء</a>
         </div>
       </div>
+      <div class="card" style="margin-top:14px">
+        <h2>باركود الطاولات</h2>
+        <p style="margin:-6px 0 14px;color:var(--muted);font-size:14px">الزبون يصوّر باركود طاولته فيفتح المنيو والطلب «داخل المطعم» ورقم الطاولة معبّأ تلقائياً.</p>
+        <div class="two">
+          <label class="f"><span>من طاولة رقم</span><input class="inp num" id="qr-from" type="number" min="1" value="1" style="text-align:right"></label>
+          <label class="f"><span>إلى طاولة رقم</span><input class="inp num" id="qr-to" type="number" min="1" value="10" style="text-align:right"></label>
+        </div>
+        <div class="acts"><button class="btn" id="qr-print">طباعة الباركودات</button></div>
+      </div>
     </section>
   </main>
 </div>
@@ -338,6 +357,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 (function(){
   'use strict';
@@ -488,7 +508,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
     if(prev === o.status) return;
     if(mine[o.id] === o.status){ delete mine[o.id]; return; }
     if(!prev && o.status === 'new'){ if(view !== 'kitchen') alertNew(); return; }
-    if(o.status === 'preparing' && view === 'kitchen'){ beep('kitchen'); toast('طلب جديد للمطبخ #' + o.order_no + ' · New order', 6000); }
+    if(o.status === 'preparing' && view === 'kitchen'){ beep('kitchen'); toast('طلب جديد للمطبخ #' + o.order_no + ' · New order', 6000); if(AP.k) printKitchen(o); }
     if(o.status === 'ready' && view !== 'kitchen'){
       var msg = '✅ الطلب #' + o.order_no + ' ' + readyFor(o);
       beep('ready'); toast(msg, 10000); notify(msg);
@@ -520,7 +540,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
     return '<article class="ord st-' + o.status + '" data-id="' + o.id + '">'
       + '<div class="oh"><b class="num">#' + o.order_no + '</b><span class="tag">' + TYPE[o.type] + '</span><span class="tag s-' + o.status + '">' + ST[o.status] + '</span>'
       + '<time><span class="num">' + hm(o.created_at) + '</span> · ' + ago(o.created_at) + '</time></div>'
-      + '<div class="oc"><b>' + esc(o.customer_name) + '</b> · <a class="num" href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a> · <a href="' + waLink(o.phone) + '" target="_blank" rel="noopener">واتساب</a>'
+      + '<div class="oc"><b>' + esc(o.customer_name) + '</b>' + (o.phone ? ' · <a class="num" href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a> · <a href="' + waLink(o.phone) + '" target="_blank" rel="noopener">واتساب</a>' : '')
       + (where ? '<div class="where">' + where + '</div>' : '') + '</div>'
       + '<ul class="ol">' + (o.lines || []).map(function(l){
           return '<li><span class="q num">' + l.qty + '×</span><span class="n">' + esc(l.name) + '<small>' + esc(l.en) + '</small></span><span class="num">' + money(l.price * l.qty) + '</span></li>';
@@ -573,7 +593,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
       var list = res.data || [], fresh = [];
       list.forEach(function(o){ if(!known[o.id]){ known[o.id] = 'preparing'; if(!first) fresh.push(o); } });
       orders = list; renderKitchen();
-      if(fresh.length){ beep('kitchen'); toast('طلب جديد للمطبخ #' + fresh[0].order_no + ' · New order', 6000); }
+      if(fresh.length){ beep('kitchen'); toast('طلب جديد للمطبخ #' + fresh[0].order_no + ' · New order', 6000); if(AP.k) fresh.forEach(printKitchen); }
     });
   }
   function startKitchenPoll(){ clearInterval(kPollT); kPollT = setInterval(function(){ loadKitchen(false); }, 6000); }
@@ -609,6 +629,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
       sb.from('orders').update({ status: to }).eq('id', o.id).select().single().then(function(res){
         if(res.error){ b.disabled = false; delete mine[o.id]; return fail(res.error); }
         known[o.id] = to; upsert(res.data);
+        if(to === 'preparing' && AP.r) printOrder(res.data);
       });
       return;
     }
@@ -616,12 +637,51 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
   });
   setInterval(function(){ if(!orders.length) return; if(ME.role === 'kitchen') renderKitchen(); else if(!$('p-orders').hidden || !$('p-kitchen').hidden) renderOrders(); }, 60000);   // تحديث "منذ ..."
 
+  /* ---------- الطباعة التلقائية (إعداد لكل جهاز) ---------- */
+  var AP = { r: false, k: false };
+  try { AP.r = localStorage.getItem('kk_ap_r') === '1'; AP.k = localStorage.getItem('kk_ap_k') === '1'; } catch(e){}
+  function apSync(){
+    $('ap').textContent = AP.r ? '🖨 طباعة تلقائية عند القبول: شغّالة' : '🖨 طباعة تلقائية عند القبول: متوقفة';
+    $('k-ap').textContent = AP.k ? '🖨 طباعة تلقائية: شغّالة · Auto-print on' : '🖨 طباعة تلقائية: متوقفة · Auto-print off';
+    [['ap', AP.r], ['k-ap', AP.k]].forEach(function(x){ $(x[0]).classList.toggle('soft', x[1]); $(x[0]).classList.toggle('ghost', !x[1]); });
+  }
+  function apToggle(k){ AP[k] = !AP[k]; try { localStorage.setItem('kk_ap_' + k, AP[k] ? '1' : '0'); } catch(e){} apSync(); }
+  $('ap').addEventListener('click', function(){ apToggle('r'); });
+  $('k-ap').addEventListener('click', function(){ apToggle('k'); });
+  apSync();
+
+  /* تذكرة المطبخ: بدون أسعار */
+  function printKitchen(o){
+    $('print').className = '';
+    $('print').innerHTML = '<div class="huge">#' + o.order_no + '</div><div class="c big">' + KTYPE[o.type] + (o.type === 'dinein' && o.table_no ? ' — طاولة ' + esc(o.table_no) : '') + '</div>'
+      + '<div class="c">' + hm(o.created_at) + '</div><hr>'
+      + (o.lines || []).map(function(l){ return '<div class="kline">' + l.qty + ' × ' + esc(l.name) + '<br><small>' + esc(l.en) + '</small></div>'; }).join('')
+      + (o.notes ? '<hr><div class="big">⚠ ' + esc(o.notes) + '</div>' : '');
+    window.print();
+  }
+
+  /* باركود الطاولات */
+  $('qr-print').addEventListener('click', function(){
+    var a = parseInt($('qr-from').value, 10), b = parseInt($('qr-to').value, 10);
+    if(!(a >= 1) || !(b >= a) || b - a > 199) return toast('اكتب أرقام طاولات صحيحة (200 طاولة كحد أقصى)');
+    if(!window.qrcode) return toast('تعذّر تحميل مولّد الباركود — تأكد من الإنترنت');
+    var base = new URL('./', location.href).href, html = '';
+    for(var n = a; n <= b; n++){
+      var q = window.qrcode(0, 'M'); q.addData(base + '?table=' + n); q.make();
+      html += '<div class="qc"><div class="qn">المطبخ الكويتي · Kuwaiti Kitchen</div>' + q.createSvgTag(4, 8)
+        + '<div class="qs">صوّر واطلب من جوالك · Scan to order</div><div class="qt">طاولة ' + n + ' · Table ' + n + '</div></div>';
+    }
+    $('print').className = 'qr'; $('print').innerHTML = html;
+    window.print();
+  });
+
   function printOrder(o){
+    $('print').className = '';
     var where = o.type === 'delivery' ? esc(o.address) + (o.room ? ' — غرفة ' + esc(o.room) : '') : (o.type === 'dinein' && o.table_no ? 'طاولة ' + esc(o.table_no) : '');
     $('print').innerHTML = '<h1>المطبخ الكويتي</h1><div class="c">Kuwaiti Kitchen — Pattaya</div><hr>'
       + '<div class="big c">طلب #' + o.order_no + ' — ' + TYPE[o.type] + '</div>'
       + '<div class="c">' + day(o.created_at) + ' ' + hm(o.created_at) + '</div><hr>'
-      + '<div>' + esc(o.customer_name) + ' — ' + esc(o.phone) + '</div>' + (where ? '<div>' + where + '</div>' : '') + '<hr><table>'
+      + '<div>' + esc(o.customer_name) + (o.phone ? ' — ' + esc(o.phone) : '') + '</div>' + (where ? '<div>' + where + '</div>' : '') + '<hr><table>'
       + (o.lines || []).map(function(l){ return '<tr><td>' + l.qty + '×</td><td>' + esc(l.name) + '<br><small>' + esc(l.en) + '</small></td><td style="text-align:left">' + (l.price * l.qty) + '</td></tr>'; }).join('')
       + '</table><hr>' + (o.delivery_fee ? '<div>التوصيل: ' + o.delivery_fee + '</div>' : '')
       + '<div class="big">الإجمالي: ' + o.total + ' بات</div>' + (o.notes ? '<hr><div>ملاحظة: ' + esc(o.notes) + '</div>' : '');

@@ -168,6 +168,7 @@ textarea.inp{resize:none;height:76px}
 .trackbar{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:#E3F5EA;color:#176B3A;font-weight:700;font-size:14.5px;padding:11px 18px;border-bottom:1px solid #C9E8D5;text-align:start}
 .trackbar[hidden]{display:none}
 .btn:disabled{opacity:.6}
+.pill.tbl{background:var(--gold);color:#fff;font-weight:800}
 .pill.lang{background:#fff;color:var(--brand-ink);font-weight:700;cursor:pointer;border:0;font-family:inherit}
 [dir=ltr] .dish .en{direction:rtl;text-align:left}
 [dir=ltr] .dish .price{text-align:left}
@@ -194,6 +195,7 @@ textarea.inp{resize:none;height:76px}
     <p class="tag" id="r-tag"></p>
     <div class="pills">
       <button class="pill lang" id="lang" type="button">English</button>
+      <span class="pill tbl" id="r-table" hidden></span>
       <span class="pill"><i class="dot"></i><span id="r-hours"></span></span>
       <span class="pill" id="r-since"></span>
       <span class="pill">توصيل للفندق</span>
@@ -270,7 +272,7 @@ textarea.inp{resize:none;height:76px}
     <label class="f"><span>الاسم</span>
       <input class="inp" id="f-name" autocomplete="name" enterkeyhint="next">
       <div class="err">اكتب اسمك</div></label>
-    <label class="f"><span>رقم الجوال / واتساب</span>
+    <label class="f"><span>رقم الجوال / واتساب <em id="ph-opt" hidden>(اختياري)</em></span>
       <input class="inp num" id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+965 أو +66" style="text-align:right" enterkeyhint="next">
       <div class="err">اكتب رقم صحيح للتواصل</div></label>
     <div id="grp-delivery">
@@ -281,8 +283,9 @@ textarea.inp{resize:none;height:76px}
         <input class="inp" id="f-room" inputmode="text" enterkeyhint="next"></label>
     </div>
     <div id="grp-dinein" hidden>
-      <label class="f"><span>رقم الطاولة <em>(اختياري)</em></span>
-        <input class="inp" id="f-table" inputmode="numeric"></label>
+      <label class="f"><span>رقم الطاولة</span>
+        <input class="inp" id="f-table" inputmode="numeric">
+        <div class="err">اكتب رقم الطاولة أو رقم الجوال</div></label>
     </div>
     <label class="f"><span>ملاحظات <em>(اختياري)</em></span>
       <textarea class="inp" id="f-notes" placeholder="مثال: بدون حار، دقوس زيادة"></textarea></label>
@@ -554,6 +557,7 @@ textarea.inp{resize:none;height:76px}
     $('type-note').textContent = TYPES[t].note;
     $('grp-delivery').hidden = t !== 'delivery';
     $('grp-dinein').hidden = t !== 'dinein';
+    $('ph-opt').hidden = t !== 'dinein';
     renderTotals();
   }
   $('seg').addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) setType(b.dataset.type); });
@@ -570,7 +574,11 @@ textarea.inp{resize:none;height:76px}
       if(!good){ ok = false; first = first || el; }
     }
     need('f-name', function(v){ return v.length >= 2; });
-    need('f-phone', function(v){ return v.replace(/\D/g,'').length >= 7; });
+    var hasPhone = $('f-phone').value.trim() !== '';
+    if(orderType !== 'dinein' || hasPhone) need('f-phone', function(v){ return v.replace(/\D/g,'').length >= 7; });
+    else $('f-phone').classList.remove('bad');
+    if(orderType === 'dinein' && !hasPhone) need('f-table', function(v){ return v.length >= 1; });
+    else $('f-table').classList.remove('bad');
     if(orderType === 'delivery') need('f-addr', function(v){ return v.length >= 3; });
     if(first){ first.focus(); first.scrollIntoView({block:'center', behavior:'smooth'}); }
     return ok;
@@ -621,7 +629,7 @@ textarea.inp{resize:none;height:76px}
     done:       t('تم تسليم الطلب — بالعافية'),
     cancelled:  t('تم إلغاء الطلب — تواصل مع المطعم')
   };
-  var ERRORS = { CLOSED:t('المطعم لا يستقبل طلبات حالياً'), UNAVAILABLE:t('أحد الأصناف لم يعد متوفراً — حدّث الصفحة وعدّل طلبك'), UNKNOWN_ITEM:t('أحد الأصناف تغيّر — حدّث الصفحة وعدّل طلبك') };
+  var ERRORS = { TOO_MANY:t('أرسلت عدة طلبات خلال وقت قصير — انتظر قليلاً أو كلّم المطعم'), BAD_CUSTOMER:t('تأكد من الاسم ورقم الجوال أو رقم الطاولة'), CLOSED:t('المطعم لا يستقبل طلبات حالياً'), UNAVAILABLE:t('أحد الأصناف لم يعد متوفراً — حدّث الصفحة وعدّل طلبك'), UNKNOWN_ITEM:t('أحد الأصناف تغيّر — حدّث الصفحة وعدّل طلبك') };
   var trackTimer = null, sending = false;
   function showStatus(st){
     var el = $('done-status');
@@ -692,7 +700,14 @@ textarea.inp{resize:none;height:76px}
   html += '<div class="howto"><b>'+t('أضف التطبيق لشاشة جوالك')+'</b>'+t('آيفون (سفاري): زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».')+'<br>'+t('أندرويد (كروم): القائمة ⋮ ثم «إضافة إلى الشاشة الرئيسية».')+'</div>';
   $('info-body').innerHTML = html;
 
-  setType('delivery');
+  /* باركود الطاولة: الرابط ?table=5 يفتح الطلب داخل المطعم ورقم الطاولة معبّأ */
+  var TABLE = '';
+  try { TABLE = (new URLSearchParams(location.search).get('table') || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 6); } catch(e){}
+  if(TABLE){
+    $('f-table').value = TABLE;
+    $('r-table').textContent = t('طاولة ') + TABLE; $('r-table').hidden = false;
+  }
+  setType(TABLE ? 'dinein' : 'delivery');
   refresh();
   if(LIVE){
     if(R.accepting === false || R.notice){
