@@ -467,7 +467,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
     $('s-new').textContent = cnt.new || 0; $('s-count').textContent = tCount; $('s-sales').textContent = money(tSales);
     $('nav-new').textContent = cnt.new || '';
     document.title = (cnt.new ? '(' + cnt.new + ') ' : '') + 'لوحة التحكم — المطبخ الكويتي';
-    $('o-chips').innerHTML = FILTERS.map(function(f){ return '<button class="chip' + (f[0] === oFilter ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '<i class="num">' + (cnt[f[0]] || 0) + '</i></button>'; }).join('');
+    $('o-chips').innerHTML = FILTERS.map(function(f){ return '<button class="chip' + (f[0] === oFilter ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + ' <i class="num">' + (cnt[f[0]] || 0) + '</i></button>'; }).join('');
     var list = orders.filter(matches);
     if(oFilter === 'active') list.sort(function(a, b){ return PRI.indexOf(a.status) - PRI.indexOf(b.status) || new Date(a.created_at) - new Date(b.created_at); });
     $('o-list').innerHTML = list.length ? list.map(orderCard).join('') : '<div class="empty" style="grid-column:1/-1">لا توجد طلبات هنا</div>';
@@ -559,7 +559,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
       + '<button class="btn sm ghost" data-edit>تعديل</button></div>';
   }
   function renderMenu(){
-    $('m-chips').innerHTML = '<button class="chip' + (mCat === 'all' ? ' on' : '') + '" data-c="all">الكل<i class="num">' + items.length + '</i></button>'
+    $('m-chips').innerHTML = '<button class="chip' + (mCat === 'all' ? ' on' : '') + '" data-c="all">الكل <i class="num">' + items.length + '</i></button>'
       + cats.map(function(c){ return '<button class="chip' + (mCat === c.id ? ' on' : '') + '" data-c="' + esc(c.id) + '">' + esc(c.name) + '</button>'; }).join('');
     var q = norm(mQ), html = '';
     cats.forEach(function(c){
