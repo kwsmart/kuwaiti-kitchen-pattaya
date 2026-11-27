@@ -152,6 +152,27 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
 .crow{display:grid;grid-template-columns:1fr 1fr 56px auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;max-width:560px}
 .card h2{margin:0 0 14px;font-size:18px;font-weight:800}
+.stats.four{grid-template-columns:repeat(4,1fr)}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rgrid .card{max-width:none}
+.rf{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.rf .inp{width:auto;min-height:40px;padding:6px 10px}
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F3ECE0;font-size:15px}
+.rrow:last-child{border-bottom:0}
+.rrow .rl{min-width:96px}
+.rrow .rl small{display:block;color:var(--muted);font-size:12px}
+.rrow .rb{flex:1;height:10px;border-radius:5px;background:#F1EADF;overflow:hidden}
+.rrow .rb i{display:block;height:100%;background:var(--brand);border-radius:5px}
+.rrow .rv{min-width:84px;text-align:left;font-weight:800}
+.rrow .rc{min-width:64px;text-align:left;color:var(--muted);font-size:13px}
+.rnote{color:var(--muted);font-size:13px;margin:12px 2px}
+.srow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.srow.off{opacity:.6}
+.srow .sn{flex:1;min-width:150px}
+.srow .sn b{display:block;font-size:16px}
+.srow .sn span{font-size:13px;color:var(--muted)}
+.perm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--muted);margin-bottom:14px}
+@media (max-width:720px){ .stats.four{grid-template-columns:1fr 1fr} .rgrid{grid-template-columns:1fr} }
 .line{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .line div{flex:1}.line div b{display:block}.line div span{font-size:13.5px;color:var(--muted)}
 
@@ -202,7 +223,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
     <p>للموظفين فقط</p>
     <form id="login-form">
       <div class="err" id="login-err" hidden></div>
-      <label class="f"><span>البريد الإلكتروني</span><input class="inp num" id="l-email" type="email" autocomplete="username" required style="text-align:left"></label>
+      <label class="f"><span>اسم المستخدم أو البريد</span><input class="inp num" id="l-email" type="text" autocomplete="username" autocapitalize="none" required style="text-align:left"></label>
       <label class="f"><span>كلمة المرور</span><input class="inp num" id="l-pass" type="password" autocomplete="current-password" required style="text-align:left"></label>
       <button class="btn block" id="l-btn">دخول</button>
     </form>
@@ -221,7 +242,9 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
     <nav class="nav">
       <button data-view="orders">استقبال الطلبات<span class="bub num" id="nav-new"></span></button>
       <button data-view="kitchen">المطبخ<span class="bub num" id="nav-kitchen"></span></button>
+      <button data-view="reports">الحسابات</button>
       <button data-view="menu">الأصناف</button>
+      <button data-view="staff">الموظفون</button>
       <button data-view="settings">الإعدادات</button>
     </nav>
   </header>
@@ -232,7 +255,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
       <div class="stats">
         <div class="stat"><span>طلبات جديدة</span><b class="num" id="s-new">0</b></div>
         <div class="stat"><span>طلبات اليوم</span><b class="num" id="s-count">0</b></div>
-        <div class="stat"><span>مبيعات اليوم</span><b class="num" id="s-sales">฿0</b></div>
+        <div class="stat" id="stat-sales"><span>مبيعات اليوم</span><b class="num" id="s-sales">฿0</b></div>
       </div>
       <div class="bar">
         <div class="chips" id="o-chips"></div>
@@ -260,6 +283,34 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
       </div>
       <div class="chips" id="m-chips" style="margin-bottom:6px"></div>
       <div id="m-list"></div>
+    </section>
+
+    <!-- الحسابات -->
+    <section id="p-reports" hidden>
+      <div class="bar">
+        <div class="chips" id="r-chips"></div>
+      </div>
+      <div class="bar">
+        <label class="rf">من <input class="inp num" type="date" id="r-from"></label>
+        <label class="rf">إلى <input class="inp num" type="date" id="r-to"></label>
+        <button class="btn sm" id="r-go">عرض</button>
+      </div>
+      <div class="stats four" id="r-cards"></div>
+      <div class="rgrid">
+        <div class="card"><h2>حسب نوع الطلب</h2><div id="r-types"></div></div>
+        <div class="card"><h2>الأكثر مبيعاً</h2><div id="r-items"></div></div>
+      </div>
+      <div class="card" style="max-width:none;margin-top:14px"><h2>المبيعات اليومية</h2><div id="r-days"></div></div>
+      <p class="rnote">المبيعات تشمل كل الطلبات غير الملغاة، بتوقيت بتايا.</p>
+    </section>
+
+    <!-- الموظفون -->
+    <section id="p-staff" hidden>
+      <div class="bar">
+        <h2 class="ktitle">الموظفون والصلاحيات</h2>
+        <button class="btn" id="sf-add">+ موظف جديد</button>
+      </div>
+      <div id="sf-list"></div>
     </section>
 
     <!-- الإعدادات -->
@@ -315,6 +366,15 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
   $('modal').addEventListener('click', function(e){ if(e.target === $('modal') || e.target.closest('[data-x]')) closeModal(); });
 
   /* ---------- الدخول ---------- */
+  var STAFF_DOMAIN = 'staff.kuwaitikitchen.app';
+  function loginEmail(v){ v = String(v).trim().toLowerCase(); return v.indexOf('@') < 0 ? v + '@' + STAFF_DOMAIN : v; }
+  var ME = { id: null, role: null, name: '', can_reports: false };
+  var ROLE = { admin: 'مدير', reception: 'استقبال الطلبات / كاشير', kitchen: 'المطبخ' };
+  function allowed(){
+    if(ME.role === 'admin') return ['orders', 'kitchen', 'reports', 'menu', 'staff', 'settings'];
+    if(ME.role === 'reception') return ME.can_reports ? ['orders', 'reports'] : ['orders'];
+    return ['kitchen'];
+  }
   function showLogin(msg){
     $('v-app').hidden = true; $('v-login').hidden = false;
     $('login-err').hidden = !msg; $('login-err').textContent = msg || '';
@@ -322,32 +382,43 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
   $('login-form').addEventListener('submit', function(e){
     e.preventDefault();
     $('l-btn').disabled = true; $('login-err').hidden = true;
-    sb.auth.signInWithPassword({ email: $('l-email').value.trim(), password: $('l-pass').value }).then(function(res){
+    sb.auth.signInWithPassword({ email: loginEmail($('l-email').value), password: $('l-pass').value }).then(function(res){
       $('l-btn').disabled = false;
-      if(res.error) return showLogin('البريد أو كلمة المرور غير صحيحة');
+      if(res.error) return showLogin('اسم المستخدم أو كلمة المرور غير صحيحة');
       $('l-pass').value = '';
       enter(res.data.session);
     });
   });
-  $('logout').addEventListener('click', function(){ stopLive(); sb.auth.signOut().then(function(){ showLogin(); }); });
+  $('logout').addEventListener('click', function(){ stopLive(); clearInterval(kPollT); sb.auth.signOut().then(function(){ showLogin(); }); });
 
   function enter(session){
     if(!session) return showLogin();
     sb.rpc('claim_first_admin').then(function(res){
       if(res.error) return showLogin('تعذّر التحقق من الصلاحية: ' + res.error.message);
       if(res.data !== true){ sb.auth.signOut(); return showLogin('هذا الحساب ليس له صلاحية على لوحة التحكم'); }
-      $('v-login').hidden = true; $('v-app').hidden = false;
-      $('who').textContent = session.user.email || '';
-      go(location.hash.slice(1) || 'orders');
-      loadOrders(true); loadMenu(); loadSettings(); startLive();
+      sb.from('staff').select('role, name, can_reports').eq('user_id', session.user.id).single().then(function(r2){
+        if(r2.error || !r2.data) return showLogin('تعذّر تحميل صلاحيات الحساب');
+        ME = { id: session.user.id, role: r2.data.role, name: r2.data.name, can_reports: r2.data.can_reports };
+        $('v-login').hidden = true; $('v-app').hidden = false;
+        $('who').textContent = (ME.name || String(session.user.email || '').split('@')[0]) + ' · ' + ROLE[ME.role];
+        var ok = allowed();
+        document.querySelectorAll('.nav button').forEach(function(b){ b.hidden = ok.indexOf(b.dataset.view) < 0; });
+        document.querySelector('.nav').hidden = ok.length < 2;
+        $('stat-sales').hidden = !(ME.role === 'admin' || ME.can_reports);
+        go(location.hash.slice(1));
+        if(ME.role === 'kitchen'){ loadKitchen(true); startKitchenPoll(); }
+        else { loadOrders(true); startLive(); }
+        if(ME.role === 'admin'){ loadMenu(); loadSettings(); loadStaff(); }
+        if(ok.indexOf('reports') > -1) setRange('today');
+      });
     });
   }
   sb.auth.getSession().then(function(res){ enter(res.data.session); });
 
   /* ---------- التنقل ---------- */
-  var VIEWS = ['orders', 'kitchen', 'menu', 'settings'], view = 'orders';
+  var VIEWS = ['orders', 'kitchen', 'reports', 'menu', 'staff', 'settings'], view = 'orders';
   function go(v){
-    if(VIEWS.indexOf(v) < 0) v = 'orders';
+    var ok = allowed(); if(ok.indexOf(v) < 0) v = ok[0];
     view = v;
     VIEWS.forEach(function(x){ $('p-' + x).hidden = x !== v; });
     document.querySelectorAll('.nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.view === v); });
@@ -494,9 +565,29 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
     $('k-count').textContent = list.length ? '(' + list.length + ')' : '';
     $('k-list').innerHTML = list.length ? list.map(kitchenCard).join('') : '<div class="empty" style="grid-column:1/-1">لا توجد طلبات قيد التحضير · No orders to prepare</div>';
   }
+  /* موظف المطبخ: يقرأ الطلبات عبر دالة لا تُرجع أسعاراً ولا بيانات العميل، ويُحدَّث كل بضع ثوانٍ */
+  var kPollT = null;
+  function loadKitchen(first){
+    return sb.rpc('kitchen_orders').then(function(res){
+      if(res.error){ if(first) toast('تعذّر تحميل الطلبات: ' + res.error.message); return; }
+      var list = res.data || [], fresh = [];
+      list.forEach(function(o){ if(!known[o.id]){ known[o.id] = 'preparing'; if(!first) fresh.push(o); } });
+      orders = list; renderKitchen();
+      if(fresh.length){ beep('kitchen'); toast('طلب جديد للمطبخ #' + fresh[0].order_no + ' · New order', 6000); }
+    });
+  }
+  function startKitchenPoll(){ clearInterval(kPollT); kPollT = setInterval(function(){ loadKitchen(false); }, 6000); }
+
   $('k-list').addEventListener('click', function(e){
     var b = e.target.closest('[data-ready]'); if(!b) return;
     var id = b.closest('.kord').dataset.id; b.disabled = true; mine[id] = 'ready';
+    if(ME.role === 'kitchen'){
+      sb.rpc('kitchen_ready', { p_id: id }).then(function(res){
+        if(res.error){ b.disabled = false; return fail(res.error); }
+        toast('تم — الطلب جاهز · Ready'); loadKitchen(false);
+      });
+      return;
+    }
     sb.from('orders').update({ status: 'ready' }).eq('id', id).select().single().then(function(res){
       if(res.error){ b.disabled = false; delete mine[id]; return fail(res.error); }
       known[id] = 'ready'; upsert(res.data); toast('تم — الطلب #' + res.data.order_no + ' جاهز · Ready');
@@ -523,7 +614,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
     }
     if(e.target.closest('[data-print]')) printOrder(o);
   });
-  setInterval(function(){ if((!$('p-orders').hidden || !$('p-kitchen').hidden) && orders.length) renderOrders(); }, 60000);   // تحديث "منذ ..."
+  setInterval(function(){ if(!orders.length) return; if(ME.role === 'kitchen') renderKitchen(); else if(!$('p-orders').hidden || !$('p-kitchen').hidden) renderOrders(); }, 60000);   // تحديث "منذ ..."
 
   function printOrder(o){
     var where = o.type === 'delivery' ? esc(o.address) + (o.room ? ' — غرفة ' + esc(o.room) : '') : (o.type === 'dinein' && o.table_no ? 'طاولة ' + esc(o.table_no) : '');
@@ -712,6 +803,142 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
       });
     });
   }
+
+  /* =====================================================
+     الحسابات
+     ===================================================== */
+  var RANGES = [['today','اليوم'], ['week','آخر 7 أيام'], ['month','هذا الشهر'], ['last','الشهر الماضي']], rKey = 'today';
+  function addDays(d, n){ var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function setRange(k){
+    var today = day(Date.now()), from = today, to = today;
+    if(k === 'week') from = addDays(today, -6);
+    if(k === 'month') from = today.slice(0, 8) + '01';
+    if(k === 'last'){ to = addDays(today.slice(0, 8) + '01', -1); from = to.slice(0, 8) + '01'; }
+    rKey = k; $('r-from').value = from; $('r-to').value = to; loadReport();
+  }
+  function loadReport(){
+    var from = $('r-from').value, to = $('r-to').value;
+    if(!from || !to || from > to) return toast('اختر فترة صحيحة');
+    $('r-chips').innerHTML = RANGES.map(function(r){ return '<button class="chip' + (r[0] === rKey ? ' on' : '') + '" data-r="' + r[0] + '">' + r[1] + '</button>'; }).join('');
+    sb.rpc('sales_report', { p_from: from, p_to: to }).then(function(res){
+      if(res.error) return toast('تعذّر تحميل الحسابات: ' + res.error.message);
+      var d = res.data || {}, days = d.days || [], types = d.types || {}, its = d.items || [];
+      var sales = 0, cnt = 0, canc = 0, max = 1;
+      days.forEach(function(x){ sales += x.sales; cnt += x.orders; canc += x.cancelled; if(x.sales > max) max = x.sales; });
+      $('r-cards').innerHTML = [['إجمالي المبيعات', money(sales)], ['عدد الطلبات', cnt], ['متوسط الطلب', money(cnt ? Math.round(sales / cnt) : 0)], ['طلبات ملغاة', canc]]
+        .map(function(c){ return '<div class="stat"><span>' + c[0] + '</span><b class="num">' + c[1] + '</b></div>'; }).join('');
+      $('r-types').innerHTML = ['delivery', 'pickup', 'dinein'].map(function(k){
+        var t = types[k] || { orders: 0, sales: 0 };
+        return '<div class="rrow"><span class="rl">' + TYPE[k] + '<small class="num">' + t.orders + ' طلب</small></span><span class="rb"><i style="width:' + (sales ? Math.round(t.sales / sales * 100) : 0) + '%"></i></span><span class="rv num">' + money(t.sales) + '</span></div>';
+      }).join('');
+      $('r-items').innerHTML = its.length ? its.map(function(i){
+        return '<div class="rrow"><span class="rl" style="flex:1">' + esc(i.name) + '<small>' + esc(i.en) + '</small></span><span class="rc num">' + i.qty + '×</span><span class="rv num">' + money(i.sales) + '</span></div>';
+      }).join('') : '<div class="empty">لا توجد مبيعات في هذه الفترة</div>';
+      $('r-days').innerHTML = days.length ? days.slice().reverse().map(function(x){
+        return '<div class="rrow"><span class="rl num">' + x.day + '<small>' + x.orders + ' طلب' + (x.cancelled ? ' · ' + x.cancelled + ' ملغي' : '') + '</small></span><span class="rb"><i style="width:' + Math.round(x.sales / max * 100) + '%"></i></span><span class="rv num">' + money(x.sales) + '</span></div>';
+      }).join('') : '<div class="empty">لا توجد طلبات في هذه الفترة</div>';
+    });
+  }
+  $('r-chips').addEventListener('click', function(e){ var b = e.target.closest('[data-r]'); if(b) setRange(b.dataset.r); });
+  $('r-go').addEventListener('click', function(){ rKey = ''; loadReport(); });
+  document.querySelector('.nav').addEventListener('click', function(e){ var b = e.target.closest('[data-view="reports"]'); if(b && $('r-from').value) loadReport(); });
+
+  /* =====================================================
+     الموظفون والصلاحيات
+     ===================================================== */
+  var staff = [];
+  var FN_ERR = { BAD_USERNAME: 'اسم المستخدم: حروف إنجليزية صغيرة وأرقام فقط (3 أحرف على الأقل)', USERNAME_TAKEN: 'اسم المستخدم مستخدم من قبل', WEAK_PASSWORD: 'كلمة المرور 6 أحرف على الأقل', FORBIDDEN: 'هذه العملية للمدير فقط', CANNOT_REMOVE_SELF: 'لا يمكنك حذف حسابك', UNAUTHORIZED: 'انتهت الجلسة — سجّل دخولك من جديد' };
+  var PERMS = { admin: 'كل الصلاحيات: الطلبات، المطبخ، الحسابات، الأصناف، الموظفون، الإعدادات.', reception: 'يستقبل الطلبات (داخل المطعم والتوصيل)، يقبلها ويسلّمها ويشوف الأسعار. الحسابات حسب الخيار أدناه.', kitchen: 'يشوف فقط الطلبات المطلوب إعدادها ويضغط «جاهز». لا يشوف أسعاراً ولا بيانات العميل.' };
+  function staffFn(body){
+    return sb.functions.invoke('staff-admin', { body: body }).then(function(res){
+      if(res.error) throw new Error('خدمة الموظفين غير متاحة: ' + res.error.message);
+      if(res.data && res.data.error) throw new Error(FN_ERR[res.data.error] || res.data.error);
+      return res.data;
+    });
+  }
+  function loadStaff(){
+    return sb.from('staff').select('user_id, role, name, username, active, can_reports, created_at').order('created_at').then(function(res){
+      if(res.error) return toast('تعذّر تحميل الموظفين');
+      staff = res.data; renderStaff();
+    });
+  }
+  function renderStaff(){
+    $('sf-list').innerHTML = staff.map(function(m){
+      var self = m.user_id === ME.id;
+      return '<div class="srow' + (m.active ? '' : ' off') + '" data-id="' + m.user_id + '">'
+        + '<div class="sn"><b>' + esc(m.name || m.username || 'بدون اسم') + (self ? ' (أنت)' : '') + '</b><span class="num">' + esc(m.username || '—') + '</span></div>'
+        + '<span class="tag s-' + (m.role === 'admin' ? 'delivering' : m.role === 'kitchen' ? 'preparing' : 'ready') + '">' + ROLE[m.role] + '</span>'
+        + (m.role === 'reception' && m.can_reports ? '<span class="tag">الحسابات</span>' : '')
+        + (self ? '' : '<label class="sw" title="تفعيل / إيقاف الحساب"><input type="checkbox" data-act' + (m.active ? ' checked' : '') + '><i></i></label>'
+            + '<button class="btn sm ghost" data-sedit>تعديل</button><button class="btn sm ghost" data-spass>كلمة المرور</button><button class="btn sm danger" data-sdel>حذف</button>')
+        + '</div>';
+    }).join('') || '<div class="empty">لا يوجد موظفون</div>';
+  }
+  function roleFields(cur){
+    return '<label class="f"><span>الوظيفة</span><select class="inp" id="sf-role">' + ['reception', 'kitchen', 'admin'].map(function(r){ return '<option value="' + r + '"' + (r === cur.role ? ' selected' : '') + '>' + ROLE[r] + '</option>'; }).join('') + '</select></label>'
+      + '<div class="perm" id="sf-perm"></div>'
+      + '<div class="line" id="sf-rep-line"><div><b>يشوف الحسابات</b><span>المبيعات اليومية والأسبوعية والشهرية</span></div><label class="sw"><input type="checkbox" id="sf-rep"' + (cur.can_reports ? ' checked' : '') + '><i></i></label></div>';
+  }
+  function bindRole(){
+    function sync(){ var r = $('sf-role').value; $('sf-perm').textContent = PERMS[r]; $('sf-rep-line').hidden = r !== 'reception'; }
+    $('sf-role').addEventListener('change', sync); sync();
+  }
+  $('sf-add').addEventListener('click', function(){
+    openModal('<h2>موظف جديد<button data-x aria-label="إغلاق">✕</button></h2>'
+      + '<label class="f"><span>اسم الموظف</span><input class="inp" id="sf-name"></label>'
+      + '<label class="f"><span>اسم المستخدم للدخول (إنجليزي)</span><input class="inp num" id="sf-user" autocapitalize="none" autocomplete="off" placeholder="مثال: kitchen1" style="text-align:left"></label>'
+      + '<label class="f"><span>كلمة المرور (6 أحرف على الأقل)</span><input class="inp num" id="sf-pass" type="text" autocomplete="off" style="text-align:left"></label>'
+      + roleFields({ role: 'reception', can_reports: true })
+      + '<div class="acts"><button class="btn" id="sf-save">إنشاء الحساب</button><button class="btn ghost" data-x>إلغاء</button></div>');
+    bindRole();
+    $('sf-save').addEventListener('click', function(){
+      var btn = this, name = $('sf-name').value.trim();
+      if(name.length < 2) return toast('اكتب اسم الموظف');
+      btn.disabled = true; btn.textContent = 'جاري الإنشاء…';
+      staffFn({ action: 'create', name: name, username: $('sf-user').value, password: $('sf-pass').value, role: $('sf-role').value, can_reports: $('sf-rep').checked }).then(function(){
+        closeModal(); toast('تم إنشاء حساب الموظف'); loadStaff();
+      }).catch(function(err){ btn.disabled = false; btn.textContent = 'إنشاء الحساب'; toast(err.message, 6000); });
+    });
+  });
+  $('sf-list').addEventListener('change', function(e){
+    if(!e.target.matches('[data-act]')) return;
+    var id = e.target.closest('.srow').dataset.id, val = e.target.checked;
+    sb.from('staff').update({ active: val }).eq('user_id', id).then(function(res){
+      if(res.error){ e.target.checked = !val; return fail(res.error); }
+      toast(val ? 'تم تفعيل الحساب' : 'تم إيقاف الحساب'); loadStaff();
+    });
+  });
+  $('sf-list').addEventListener('click', function(e){
+    var row = e.target.closest('.srow'); if(!row) return;
+    var m = staff.find(function(x){ return x.user_id === row.dataset.id; }); if(!m) return;
+    if(e.target.closest('[data-sedit]')){
+      openModal('<h2>تعديل الموظف<button data-x aria-label="إغلاق">✕</button></h2>'
+        + '<label class="f"><span>اسم الموظف</span><input class="inp" id="sf-name" value="' + esc(m.name) + '"></label>'
+        + roleFields(m) + '<div class="acts"><button class="btn" id="sf-save">حفظ</button><button class="btn ghost" data-x>إلغاء</button></div>');
+      bindRole();
+      $('sf-save').addEventListener('click', function(){
+        var role = $('sf-role').value;
+        sb.from('staff').update({ name: $('sf-name').value.trim(), role: role, can_reports: role === 'reception' && $('sf-rep').checked }).eq('user_id', m.user_id).then(function(res){
+          if(res.error) return fail(res.error);
+          closeModal(); toast('تم الحفظ'); loadStaff();
+        });
+      });
+    }
+    if(e.target.closest('[data-spass]')){
+      openModal('<h2>كلمة مرور جديدة<button data-x aria-label="إغلاق">✕</button></h2>'
+        + '<p style="margin:-6px 0 12px;color:var(--muted);font-size:14px">للموظف: ' + esc(m.name || m.username) + '</p>'
+        + '<label class="f"><span>كلمة المرور الجديدة</span><input class="inp num" id="sf-pass" type="text" autocomplete="off" style="text-align:left"></label>'
+        + '<div class="acts"><button class="btn" id="sf-save">تغيير</button><button class="btn ghost" data-x>إلغاء</button></div>');
+      $('sf-save').addEventListener('click', function(){
+        staffFn({ action: 'password', user_id: m.user_id, password: $('sf-pass').value }).then(function(){ closeModal(); toast('تم تغيير كلمة المرور'); })
+          .catch(function(err){ toast(err.message, 6000); });
+      });
+    }
+    if(e.target.closest('[data-sdel]')){
+      if(!confirm('حذف حساب «' + (m.name || m.username) + '» نهائياً؟')) return;
+      staffFn({ action: 'remove', user_id: m.user_id }).then(function(){ toast('تم حذف الموظف'); loadStaff(); }).catch(function(err){ toast(err.message, 6000); });
+    }
+  });
 
   /* =====================================================
      الإعدادات
