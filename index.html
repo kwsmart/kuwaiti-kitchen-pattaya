@@ -161,6 +161,13 @@ textarea.inp{resize:none;height:76px}
 .info-row b{display:block;font-size:15.5px}
 .info-row span{font-size:13.5px;color:var(--muted)}
 .info-row .go{margin-inline-start:auto;color:var(--muted)}
+.status{border-radius:14px;padding:13px 14px;font-weight:700;text-align:center;margin-bottom:14px;background:var(--gold-soft);color:#7A4E0E}
+.status.st-preparing,.status.st-delivering{background:#E6EEF9;color:#1D4E89}
+.status.st-ready,.status.st-done{background:#E3F5EA;color:#176B3A}
+.status.st-cancelled{background:#F7DEDB;color:#8E2A20}
+.trackbar{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:#E3F5EA;color:#176B3A;font-weight:700;font-size:14.5px;padding:11px 18px;border-bottom:1px solid #C9E8D5;text-align:start}
+.trackbar[hidden]{display:none}
+.btn:disabled{opacity:.6}
 .howto{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;color:var(--muted);margin-top:16px}
 .howto b{color:var(--ink);display:block;margin-bottom:4px;font-size:15px}
 </style>
@@ -189,6 +196,7 @@ textarea.inp{resize:none;height:76px}
   </header>
   <div class="sadu" aria-hidden="true"></div>
   <div class="demo" id="demo" hidden>نسخة تجريبية — الأصناف والأسعار للعرض فقط حتى يعتمدها المطعم</div>
+  <button class="trackbar" id="trackbar" data-open="done" hidden><span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
 
   <div class="sticky">
     <div class="search">
@@ -279,6 +287,7 @@ textarea.inp{resize:none;height:76px}
     <div class="sum"><small>الدفع نقداً عند الاستلام</small></div>
   </form>
   <div class="sheet-foot">
+    <div class="note" id="send-err" hidden style="background:#F7DEDB;color:#8E2A20"></div>
     <button class="btn wa" id="send">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm5.300 14.100c-.200.600-1.300 1.200-1.800 1.200-.500.100-1 .300-3.300-.700-2.800-1.200-4.500-4-4.700-4.200-.100-.200-1.100-1.500-1.100-2.800s.700-2 1-2.300c.200-.300.500-.300.700-.300h.500c.200 0 .400 0 .600.500l.900 2.100c.100.200.100.400 0 .600l-.800 1c-.100.200-.300.300-.100.600.200.300.800 1.300 1.700 2.100 1.200 1 2.100 1.400 2.400 1.500.300.100.500.100.600-.100l.900-1.100c.200-.300.400-.200.700-.100l2 1c.300.100.500.200.500.300.100.200.100.600-.100 1.200Z"/></svg>
       إرسال الطلب عبر واتساب
@@ -293,10 +302,11 @@ textarea.inp{resize:none;height:76px}
   <div class="sheet-body">
     <div class="ok">
       <div class="tick"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div>
-      <h3>طلبك جاهز للإرسال</h3>
-      <p>فتحنا لك واتساب وفيه تفاصيل الطلب — اضغط «إرسال» هناك، والمطعم يرد عليك بالتأكيد ووقت التجهيز.</p>
+      <h3 id="done-title">طلبك جاهز للإرسال</h3>
+      <p id="done-text">فتحنا لك واتساب وفيه تفاصيل الطلب — اضغط «إرسال» هناك، والمطعم يرد عليك بالتأكيد ووقت التجهيز.</p>
       <div class="ordno num" id="done-no"></div>
     </div>
+    <div class="status" id="done-status" hidden></div>
     <button class="btn wa" id="resend">ما انفتح واتساب؟ افتحه من هنا</button>
     <button class="btn ghost" id="new-order">طلب جديد</button>
   </div>
@@ -308,9 +318,46 @@ textarea.inp{resize:none;height:76px}
   <div class="sheet-body" id="info-body"></div>
 </section>
 
+<script src="config.js"></script>
 <script src="menu.js"></script>
 <script>
 (function(){
+  /* ---------- الربط بقاعدة البيانات (اختياري) ---------- */
+  var CFG = window.KK_CONFIG || {};
+  var API = (CFG.supabaseUrl && CFG.supabaseKey) ? CFG.supabaseUrl.replace(/\/+$/, '') : '';
+  function api(path, body){
+    var h = { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' };
+    if(CFG.supabaseKey.indexOf('sb_') !== 0) h.Authorization = 'Bearer ' + CFG.supabaseKey;
+    return fetch(API + '/rest/v1/' + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined })
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j && j.message) || 'ERR'); return j; }); });
+  }
+  function loadRemote(){
+    var timeout = new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 6000); });
+    var req = Promise.all([
+      api('categories?select=*&active=is.true&order=sort.asc'),
+      api('items?select=*&order=sort.asc'),
+      api('settings?select=*&id=eq.1')
+    ]).then(function(res){
+      var cats = res[0], its = res[1], st = res[2][0] || {};
+      if(!cats.length) throw new Error('empty');
+      window.MENU = cats.map(function(c){
+        return { id: c.id, name: c.name, art: c.art, banner: c.banner, items: its.filter(function(i){ return i.category_id === c.id; }).map(function(i){
+          return { id: i.id, name: i.name, en: i.en || '', desc: i.descr || '', price: i.price, img: i.img, available: i.available };
+        }) };
+      }).filter(function(c){ return c.items.length; });
+      var R = window.RESTAURANT;
+      R.deliveryFee = st.delivery_fee || 0;
+      R.accepting = st.accepting_orders !== false;
+      R.notice = st.notice || '';
+    });
+    return Promise.race([req, timeout]);
+  }
+  function boot(){
+    if(!API) return start(false);
+    loadRemote().then(function(){ start(true); }, function(){ start(false); });
+  }
+
+  function start(LIVE){
   var R = window.RESTAURANT, M = window.MENU;
   var $ = function(id){ return document.getElementById(id); };
   var ITEMS = {};
@@ -320,7 +367,7 @@ textarea.inp{resize:none;height:76px}
   function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 
   var cart = load('kk_cart', {});
-  Object.keys(cart).forEach(function(id){ if(!ITEMS[id] || ITEMS[id].price == null || !(cart[id] > 0)) delete cart[id]; });
+  Object.keys(cart).forEach(function(id){ if(!ITEMS[id] || ITEMS[id].price == null || ITEMS[id].available === false || !(cart[id] > 0)) delete cart[id]; });
   var orderType = 'delivery', lastUrl = '';
   var money = function(n){ return R.currency + Number(n).toLocaleString('en-US'); };
   var count = function(){ return Object.keys(cart).reduce(function(s,id){ return s + cart[id]; }, 0); };
@@ -350,7 +397,7 @@ textarea.inp{resize:none;height:76px}
   };
   function art(k){ return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ART[k]||ART.rice)+'</svg>'; }
   function actHTML(id){
-    if(ITEMS[id].price == null) return '';
+    if(ITEMS[id].price == null || ITEMS[id].available === false) return '';
     var q = cart[id] || 0;
     if(!q) return '<button class="add" data-inc="'+id+'" aria-label="إضافة '+ITEMS[id].name+'">+</button>';
     return '<div class="step"><button data-inc="'+id+'" aria-label="زيادة">+</button><b class="num">'+q+'</b><button data-dec="'+id+'" aria-label="إنقاص">−</button></div>';
@@ -363,6 +410,7 @@ textarea.inp{resize:none;height:76px}
         + '<div class="dish-body"><h3>'+i.name+(i.tag?'<span class="badge">'+i.tag+'</span>':'')+'</h3>'
         + '<p class="en">'+i.en+'</p>'+(i.desc?'<p class="desc">'+i.desc+'</p>':'')
         + '<div class="row">'+(i.price == null ? '<div class="price tbd">السعر قريباً</div>' : '<div class="price num">'+money(i.price)+'</div>')
+        + (i.available === false && i.price != null ? '<div class="price tbd">غير متوفر الآن</div>' : '')
         + '<div data-act="'+i.id+'">'+actHTML(i.id)+'</div></div></div></article>';
     }).join('') + '</section>';
   }).join('');
@@ -526,12 +574,72 @@ textarea.inp{resize:none;height:76px}
     if(!count()){ openSheet('cart'); return; }
     if(!validate()) return;
     save('kk_customer', { name:$('f-name').value.trim(), phone:$('f-phone').value.trim(), addr:$('f-addr').value.trim(), room:$('f-room').value.trim() });
+    if(LIVE) return sendLive();
     var no = String(Date.now()).slice(-5);
     lastUrl = 'https://wa.me/' + (R.whatsapp || '') + '?text=' + encodeURIComponent(buildMessage(no));
     $('done-no').textContent = 'رقم الطلب #' + no;
     openSheet('done');
     window.open(lastUrl, '_blank');
   });
+
+  /* ---------- الطلب المباشر + متابعة الحالة (عند ربط قاعدة البيانات) ---------- */
+  var STATUS = {
+    new:        'وصل طلبك للمطعم — بانتظار التأكيد',
+    preparing:  'المطعم يحضّر طلبك الآن',
+    ready:      'طلبك جاهز',
+    delivering: 'طلبك في الطريق إليك',
+    done:       'تم تسليم الطلب — بالعافية',
+    cancelled:  'تم إلغاء الطلب — تواصل مع المطعم'
+  };
+  var ERRORS = { CLOSED:'المطعم لا يستقبل طلبات حالياً', UNAVAILABLE:'أحد الأصناف لم يعد متوفراً — حدّث الصفحة وعدّل طلبك', UNKNOWN_ITEM:'أحد الأصناف تغيّر — حدّث الصفحة وعدّل طلبك' };
+  var trackTimer = null, sending = false;
+  function showStatus(st){
+    var el = $('done-status');
+    el.hidden = false; el.textContent = STATUS[st] || st;
+    el.className = 'status st-' + st;
+    var bar = $('trackbar'), t = load('kk_last_order', null);
+    if(t){ bar.hidden = false; bar.firstChild.textContent = 'طلبك #' + t.no + ' · ' + (STATUS[st] || st); }
+    if(st === 'done' || st === 'cancelled'){ clearInterval(trackTimer); trackTimer = null; if(t){ t.final = true; save('kk_last_order', t); } }
+  }
+  function poll(){
+    var t = load('kk_last_order', null); if(!t) return;
+    api('rpc/track_order', { p_token: t.token }).then(function(o){ if(o && o.status) showStatus(o.status); }, function(){});
+  }
+  function track(){
+    clearInterval(trackTimer);
+    poll(); trackTimer = setInterval(poll, 15000);
+  }
+  function setLiveDone(no){
+    $('done-title').textContent = 'تم إرسال طلبك للمطعم';
+    $('done-text').textContent = 'وصل طلبك مباشرة لشاشة المطعم. خلّ هذي الصفحة مفتوحة وتابع حالة الطلب من هنا.';
+    $('done-no').textContent = 'رقم الطلب #' + no;
+    $('resend').textContent = 'أرسل نسخة للمطعم عبر واتساب';
+    $('resend').hidden = !lastUrl;
+  }
+  function resumeTracking(){
+    var t = load('kk_last_order', null);
+    if(!t || t.final || Date.now() - t.ts > 12 * 3600 * 1000) return;
+    setLiveDone(t.no); track();
+  }
+  function sendLive(){
+    if(sending) return;
+    var v = function(id){ return $(id).value.trim(); };
+    var payload = { type: orderType, name: v('f-name'), phone: v('f-phone'), address: v('f-addr'), room: v('f-room'), table_no: v('f-table'), notes: v('f-notes'),
+      items: Object.keys(cart).map(function(id){ return { id: id, qty: cart[id] }; }) };
+    sending = true; $('send').disabled = true; $('send-err').hidden = true;
+    var label = $('send').innerHTML; $('send').textContent = 'جاري إرسال الطلب…';
+    api('rpc/place_order', { p: payload }).then(function(o){
+      lastUrl = 'https://wa.me/' + (R.whatsapp || '') + '?text=' + encodeURIComponent(buildMessage(o.order_no));
+      save('kk_last_order', { token: o.token, no: o.order_no, ts: Date.now() });
+      setLiveDone(o.order_no); showStatus('new');
+      cart = {}; $('f-notes').value = ''; refresh();
+      openSheet('done'); track();
+    }, function(e){
+      var code = String(e.message || '').split(':')[0];
+      $('send-err').textContent = ERRORS[code] || 'تعذّر إرسال الطلب — تأكد من الإنترنت وحاول مرة ثانية';
+      $('send-err').hidden = false;
+    }).then(function(){ sending = false; $('send').disabled = false; $('send').innerHTML = label; });
+  }
   $('form').addEventListener('submit', function(e){ e.preventDefault(); });
   $('resend').addEventListener('click', function(){ if(lastUrl) window.location.href = lastUrl; });
   $('new-order').addEventListener('click', function(){
@@ -556,6 +664,16 @@ textarea.inp{resize:none;height:76px}
 
   setType('delivery');
   refresh();
+  if(LIVE){
+    if(R.accepting === false || R.notice){
+      $('demo').textContent = R.accepting === false ? (R.notice || 'المطعم لا يستقبل طلبات حالياً — جرّب بعد قليل') : R.notice;
+      $('demo').hidden = false;
+    }
+    resumeTracking();
+  }
+  } /* نهاية start */
+
+  boot();
 })();
 </script>
 </body>
